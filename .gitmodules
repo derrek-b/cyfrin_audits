@@ -1,0 +1,12 @@
+[submodule "passwordstore/lib/chainlink-brownie-contracts"]
+	path = passwordstore/lib/chainlink-brownie-contracts
+	url = https://github.com/smartcontractkit/chainlink-brownie-contracts
+[submodule "passwordstore/lib/forge-std"]
+	path = passwordstore/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "passwordstore/lib/foundry-devops"]
+	path = passwordstore/lib/foundry-devops
+	url = https://github.com/chainaccelorg/foundry-devops
+[submodule "passwordstore/lib/openzeppelin-contracts"]
+	path = passwordstore/lib/openzeppelin-contracts
+	url = https://github.com/openzeppelin/openzeppelin-contracts
