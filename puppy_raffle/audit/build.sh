@@ -17,7 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 INPUT="report_generator.md"
-OUTPUT="Puppy_Raffle_Audit_Report.pdf"
+OUTPUT="20260708_Puppy_Raffle_Audit_Report.pdf"
 FILTER="filters/inline-code.lua"
 
 echo "Building $OUTPUT from $INPUT ..."
