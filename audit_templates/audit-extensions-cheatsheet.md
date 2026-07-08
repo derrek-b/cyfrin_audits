@@ -30,12 +30,6 @@ Drop these as `// @tag content` comments. Each gets a colored gutter marker + si
 
 | Action | Command / Shortcut | Extension |
 |---|---|---|
-| Add selected code → finding | `Ctrl/Cmd + 3` | weAudit |
-| Add selected code → note | `Ctrl/Cmd + 4` | weAudit |
-| Delete finding under cursor | `Ctrl/Cmd + 5` | weAudit |
-| Edit finding under cursor | `Ctrl/Cmd + 6` | weAudit |
-| Mark current file as reviewed | `Ctrl/Cmd + 7` | weAudit |
-| Mark region as reviewed | `Ctrl/Cmd + Shift + 7` | weAudit |
 | Jump next/prev inline bookmark | Command Palette: `Inline Bookmarks: Jump to Next/Previous` | Inline Bookmarks |
 | Filter bookmarks sidebar | Command Palette: `inlineBookmarks.setTreeViewFilterWords` | Inline Bookmarks |
 | Toggle inline git blame | Command Palette: `GitLens: Toggle Line Blame` | GitLens |
@@ -46,21 +40,26 @@ Drop these as `// @tag content` comments. Each gets a colored gutter marker + si
 | Toggle markdown preview | `Ctrl + Shift + V` (MAIO) or `Ctrl + Shift + M` (MPE) | Markdown tools |
 | MAIO format toggles | `Ctrl + B` (bold), `Ctrl + I` (italic), `Alt + S` (strikethrough) | Markdown All in One |
 | Insert/update TOC | Command Palette: `Markdown All in One: Create/Update Table of Contents` | Markdown All in One |
-| Export findings → markdown | Command Palette: `weAudit: Export Findings as Markdown` | weAudit |
 
-### Suggested first-touch workflow on a new audit target
+### Suggested workflow on a new audit target
 
 ```text
-1. Open .github/workflows/ → read CI YAML (what tests run automatically)
-2. Run: slither . --print contract-summary (from terminal)
-3. Solidity Metrics: Export current metrics report → read HTML output
-4. Open main contract → read top-to-bottom with Solidity Visual Developer hovers active
-5. Drop @audit Inline Bookmarks as you read
-6. Promote confirmed findings to weAudit (Cmd+3) with severity in description
-7. Mark files reviewed (Cmd+7) as you finish each one
-8. Final pass: open Inline Bookmarks sidebar + weAudit sidebar → walk every entry
-9. weAudit: Export Findings as Markdown → drop into your audit report
+1. Read README / scope docs → note the audit commit hash and in-scope files
+2. Read foundry.toml + Makefile → compiler version, remappings, build/test commands
+3. Run: forge build && forge test → confirm it compiles and the baseline suite passes
+4. Solidity Metrics: Export current metrics report → read HTML output (scope "table of contents")
+5. Run: slither . --print contract-summary (from terminal)
+6. Run: aderyn . -o audit/aderyn_report.md → read it (Cyfrin's Rust analyzer; cross-check against Slither)
+7. Open main contract → read top-to-bottom with Solidity Visual Developer hovers active
+8. Tag as you read: @audit (look closer), @audit-issue (confirmed), @audit-ok (cleared)
+9. Final pass: open the Inline Bookmarks sidebar → walk every entry
+10. Write up confirmed findings using audit_templates/ (findings.md → report_generator.md)
+11. Build the PDF deliverable: bash audit/build.sh (pandoc + xelatex + eisvogel)
+12. Generate the GitHub-markdown twin: report_generator_to_md.py (report_generator.md → report.md)
 ```
+
+> If the target ships CI, skim `.github/workflows/` too — it shows what the maintainers
+> test automatically. (None of the Cyfrin course targets include one.)
 
 ---
 
@@ -176,65 +175,6 @@ Drop these as `// @tag content` comments. Each gets a colored gutter marker + si
 **Sidebar:** Activity bar → Inline Bookmarks view. Buttons for jump, filter, refresh, visibility toggle, workspace scan. Click any bookmark to jump.
 
 **Full docs:** [github.com/tintinweb/vscode-inline-bookmarks](https://github.com/tintinweb/vscode-inline-bookmarks)
-
----
-
-### weAudit
-
-- **ID:** `trailofbits.weaudit`
-- **Purpose:** Trail of Bits' full audit-lifecycle extension. Mark code regions as findings or notes, track audit progress per file/region, generate markdown reports, create GitHub/GitLab issues from findings. Designed for real engagements, not just scratch annotation.
-
-**Keyboard shortcuts (defaults — Ctrl on Windows/Linux):**
-
-| Shortcut | Action |
-|---|---|
-| `Ctrl/Cmd + 3` | Add selected code to findings |
-| `Ctrl/Cmd + 4` | Add selected code to notes |
-| `Ctrl/Cmd + 5` | Delete finding under cursor |
-| `Ctrl/Cmd + 6` | Edit finding under cursor |
-| `Ctrl/Cmd + 7` | Mark current file as reviewed |
-| `Ctrl/Cmd + Shift + 7` | Mark region as reviewed |
-| `Ctrl/Cmd + 8` | Copy permalink for selected region |
-| `Ctrl/Cmd + 9` | Copy client permalink for selected region |
-| `Ctrl/Cmd + 0` | Navigate to next partially audited region |
-| `Ctrl/Cmd + Shift + numpad 7/8/9/1/2/3/5` | Boundary editing controls |
-
-**Command Palette:**
-
-- `weAudit: New Finding from Selection`
-- `weAudit: New Note from Selection`
-- `weAudit: Mark File as Reviewed`
-- `weAudit: Mark Region as Reviewed`
-- `weAudit: Navigate to Next Partially Audited Region`
-- `weAudit: Add Region to a Finding` — group multiple code regions under one finding
-- `weAudit: Edit Finding Boundary` — adjust highlighted range via inline CodeLens
-- `weAudit: Show Daily Log`
-- `weAudit: Toggle Findings Highlighting`
-- `weAudit: Search and Filter Findings`
-- `weAudit: Export Findings as Markdown`
-
-**Right-click menu:** `weAudit: Copy Permalink` (multiple variants for different region types).
-
-**Sidebar panels:**
-
-| Panel | What it shows |
-|---|---|
-| List of Findings | All findings + notes; resolve, create remote issues, copy permalinks; flat or by-file view |
-| Resolved Findings | Resolved entries with restore option |
-| weAudit Files | Findings from multiple users (team audits) with per-user visibility toggle |
-| Daily Log | Day-by-day log of marked files and LOC reviewed |
-
-**Data persistence:** Each user's findings stored in `.vscode/$USERNAME.weaudit` (per-user files enable team collaboration via git or file sharing).
-
-**Workflows:**
-
-- **First-pass:** Use Inline Bookmarks (`@audit`) for scratch tags.
-- **Promotion:** Confirmed findings → select code → `Cmd+3` → fill in Finding Details from sidebar.
-- **Coverage:** Mark files as reviewed (`Cmd+7`) as you finish them. Use `Cmd+0` to jump to next un-reviewed region.
-- **Reporting:** Run `weAudit: Export Findings as Markdown` at audit end; paste into your report template.
-- **Remote issues:** From any finding in the sidebar, "Open Remote Issue" creates a pre-filled GitHub/GitLab issue.
-
-**Full docs:** [github.com/trailofbits/vscode-weaudit](https://github.com/trailofbits/vscode-weaudit)
 
 ---
 
@@ -428,3 +368,4 @@ Drop these as `// @tag content` comments. Each gets a colored gutter marker + si
 - **Firewall-aware tools:** Any extension that fetches resources from the internet (extension marketplace, PlantUML server, Solidity compiler binaries) will fail with `ETIMEDOUT` inside the hardened container unless its hosts are allowlisted in `init-firewall.sh`. Pattern: identify host from error → add to `domains=(...)` array → re-run firewall script in container OR rebuild.
 - **GitLens+/Pro features** are paid. The free tier covers everything in this doc.
 - **Many command names** I documented from each extension's README. If a Command Palette name here doesn't resolve, the extension may have renamed it — `Ctrl+Shift+P` and type partial names to discover.
+- **Aderyn output collision:** `aderyn .` defaults to writing `report.md` in the project root, which would clash with your audit report naming. Always pass `-o audit/aderyn_report.md` (run from the project root, so it lands in the project's `audit/` dir alongside your other working files) to keep the analyzer output namespaced and out of the way.
